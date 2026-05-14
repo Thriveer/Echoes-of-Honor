@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// NOTE: SQLite does not support native enums; we model them as strings.
+// Allowed values are enforced at the application layer (lib/enums.ts + Zod).
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  /// Role: ADMIN | EDITOR
+  role         String   @default("EDITOR")
+  displayName  String?
+  createdAt    DateTime @default(now())
+
+  createdMedia   Media[]      @relation("MediaCreator")
+  submissions    Submission[] @relation("SubmissionAuthor")
+  reviewedItems  Submission[] @relation("SubmissionReviewer")
+  auditLogs      AuditLog[]
+}
+
+model Media {
+  id         Int        @id @default(autoincrement())
+  /// MediaKind: VIDEO | IMAGE
+  kind       String
+  url        String
+  width      Int?
+  height     Int?
+  durationMs Int?
+  mimeType   String?
+  sizeBytes  Int?
+  createdBy  Int
+  author     User       @relation("MediaCreator", fields: [createdBy], references: [id])
+  createdAt  DateTime   @default(now())
+
+  personAvatarOf   Person[]       @relation("PersonAvatar")
+  awardCoverOf     Award[]        @relation("AwardCover")
+  showcaseImageOf  ShowcaseItem[] @relation("ShowcaseImage")
+  brandVideoSlots  BrandVideoSlot[]
+}
+
+model Department {
+  id      Int      @id @default(autoincrement())
+  name    String   @unique
+  nameEn  String?
+  nameKo  String?
+  members Person[]
+  awards  Award[]
+  planets ConstellationPlanet[]
+}
+
+model Person {
+  id            Int         @id @default(autoincrement())
+  name          String
+  nameEn        String?
+  nameKo        String?
+  bio           String?
+  bioEn         String?
+  bioKo         String?
+  departmentId  Int?
+  department    Department? @relation(fields: [departmentId], references: [id])
+  avatarMediaId Int?
+  avatar        Media?      @relation("PersonAvatar", fields: [avatarMediaId], references: [id])
+
+  awards   Award[]
+  planets  ConstellationPlanet[]
+}
+
+model Award {
+  id               Int         @id @default(autoincrement())
+  year             Int
+  type             String
+  title            String
+  titleEn          String?
+  titleKo          String?
+  descriptionMd    String?
+  descriptionMdEn  String?
+  descriptionMdKo  String?
+  personId         Int?
+  person         Person?     @relation(fields: [personId], references: [id])
+  departmentId   Int?
+  department     Department? @relation(fields: [departmentId], references: [id])
+  coverMediaId   Int?
+  coverMedia     Media?      @relation("AwardCover", fields: [coverMediaId], references: [id])
+  publishedAt    DateTime?
+  createdAt      DateTime    @default(now())
+
+  showcaseItems  ShowcaseItem[]
+
+  @@index([year])
+  @@index([publishedAt])
+}
+
+/// 一期写死：通过 seed 初始化；二期再做 CMS。
+model Constellation {
+  id        Int                    @id
+  slug      String                 @unique
+  name      String
+  nameEn    String?
+  nameKo    String?
+  orderIdx  Int
+  planets   ConstellationPlanet[]
+}
+
+model ConstellationPlanet {
+  id              Int           @id @default(autoincrement())
+  constellationId Int
+  constellation   Constellation @relation(fields: [constellationId], references: [id])
+  personId        Int?
+  person          Person?       @relation(fields: [personId], references: [id])
+  departmentId    Int?
+  department      Department?   @relation(fields: [departmentId], references: [id])
+  orderIdx        Int
+
+  @@index([constellationId, orderIdx])
+}
+
+model ShowcaseItem {
+  id            Int    @id @default(autoincrement())
+  title         String
+  titleEn       String?
+  titleKo       String?
+  imageMediaId  Int
+  image         Media  @relation("ShowcaseImage", fields: [imageMediaId], references: [id])
+  detailMd      String
+  detailMdEn    String?
+  detailMdKo    String?
+  orderIdx      Int
+  awardId       Int?
+  award         Award? @relation(fields: [awardId], references: [id])
+
+  @@index([orderIdx])
+}
+
+/// 固定 3 槽位：slot ∈ {1,2,3}
+model BrandVideoSlot {
+  slot        Int      @id
+  mediaId     Int?
+  media       Media?   @relation(fields: [mediaId], references: [id])
+  externalUrl String?
+  title       String?
+  titleEn     String?
+  titleKo     String?
+  posterUrl   String?
+  updatedAt   DateTime @updatedAt
+}
+
+model Submission {
+  id          Int       @id @default(autoincrement())
+  authorId    Int
+  author      User      @relation("SubmissionAuthor", fields: [authorId], references: [id])
+  entity      String
+  op          String
+  /// JSON-serialized payload describing the proposed change.
+  payloadJson String
+  /// SubStatus: PENDING | APPROVED | REJECTED
+  status      String    @default("PENDING")
+  reviewerId  Int?
+  reviewer    User?     @relation("SubmissionReviewer", fields: [reviewerId], references: [id])
+  reason      String?
+  createdAt   DateTime  @default(now())
+  reviewedAt  DateTime?
+
+  @@index([status, createdAt])
+  @@index([authorId])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  Int?
+  /// Optional JSON-serialized metadata
+  metaJson  String?
+  at        DateTime @default(now())
+
+  @@index([at])
+  @@index([entity, entityId])
+}

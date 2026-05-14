@@ -1,0 +1,9 @@
+node_modules
+.next
+dist
+build
+coverage
+public/textures
+public/uploads
+pnpm-lock.yaml
+prisma/migrations
