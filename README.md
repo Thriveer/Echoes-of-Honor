@@ -1,60 +1,71 @@
 # Echoes of Honor
 
-Echoes of Honor is an immersive honors wall for enterprise lobbies, exhibition halls, and annual recognition events. It turns company videos, awards, teams, and people into a touch-friendly 16:9 experience backed by an admin console.
+Echoes of Honor 是一套面向企业前台、展厅、大堂和年度表彰活动的沉浸式荣誉展示系统。它把企业视频、奖项、团队与个人荣誉转化为适合 16:9 触摸大屏展示的互动体验，并提供配套后台用于内容上传、审核和维护。
 
-## Features
+## 功能特性
 
-- Brand video showcase for front-screen storytelling.
-- Honor Galaxy with major honors, sub-honors, and non-overlapping floating personal honors.
-- Award showcase for certificates, trophies, images, names, and descriptions.
-- Admin console for video, honor, and award uploads.
-- Review workflow with audit records.
-- Excel import for award showcase content.
-- SQLite and Prisma local data layer for simple deployment.
+- **品牌光影**：展示企业宣传片、年度回顾、纪念视频等内容。
+- **荣誉银河**：以银河星图形式呈现主荣誉、子荣誉和个人荣誉。
+- **荣誉回响**：展示企业奖项、证书、奖杯图片、名称和说明。
+- **后台控制台**：支持上传视频、荣誉、奖项和人员资料。
+- **审核机制**：内容提交后进入审核流程，通过后再展示到前端。
+- **Excel 导入**：支持奖项内容批量导入，适合历史资料迁移。
+- **本地数据层**：使用 Prisma 和 SQLite，便于本地部署和快速演示。
 
-## Tech Stack
+## 技术栈
 
-- Next.js 15 and React 19
+- Next.js 15
+- React 19
 - TypeScript
-- Prisma and SQLite
+- Prisma + SQLite
 - NextAuth
 - Three.js / React Three Fiber
 - Tailwind CSS
 
-## Getting Started
+## 本地运行
 
-Install dependencies:
+安装依赖：
 
 ```bash
 corepack pnpm install
 ```
 
-Create your environment file:
+创建环境变量文件：
 
 ```bash
 cp .env.example .env
 ```
 
-Prepare the database:
+初始化数据库：
 
 ```bash
 corepack pnpm db:deploy
 corepack pnpm db:seed
 ```
 
-Start the development server:
+启动开发服务：
 
 ```bash
 corepack pnpm dev
 ```
 
-Open `http://localhost:3000`.
+默认访问地址：
 
-## Admin
+```text
+http://localhost:3000
+```
 
-The admin entry is available at `/admin`. Seeded local accounts are intended for development only. Change passwords and secrets before deploying this project anywhere public.
+## 后台入口
 
-## Scripts
+后台入口位于：
+
+```text
+/admin
+```
+
+种子账号仅用于本地开发和演示。部署到公开环境前，请务必修改密码、`AUTH_SECRET` 和其他环境变量。
+
+## 常用脚本
 
 ```bash
 corepack pnpm dev
@@ -65,12 +76,13 @@ corepack pnpm db:migrate
 corepack pnpm db:seed
 ```
 
-## Project Notes
+## 项目说明
 
-- Uploaded media is stored locally under `public/uploads` and is ignored by git.
-- Local SQLite databases are ignored by git.
-- Keep `.env` private. Use `.env.example` as the public template.
+- 上传文件默认保存在 `public/uploads`，该目录不会提交到 git。
+- 本地 SQLite 数据库不会提交到 git。
+- `.env` 文件包含私密配置，不应公开；请使用 `.env.example` 作为模板。
+- 项目适合用于企业荣誉墙、展厅大屏、年会表彰、文化展示和客户参观场景。
 
-## License
+## 开源协议
 
 MIT
